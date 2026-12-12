@@ -60,11 +60,17 @@ Packaged Akkord Desktop releases enforce:
 - The pairing secret travels strictly inside the URL hash fragment (`#pair=...`) and is never transmitted in HTTP requests or server logs.
 - The blind relay forwards opaque ciphertext frames only and never holds session decryption keys. See [PROTOCOL.md](./PROTOCOL.md#4-e2ee-mobile-relay-cryptographic-verification) for full verification details.
 
-### 5. Optional Cloud Semantic Needs You Judge (Pro) — Data Boundary & Opt-Out
+### 5. Optional Cloud Semantic Needs You Judge (Pro, BYOK) — Data Boundary & Opt-Out
 - On Free, turn classification is 100% local and deterministic (zero cloud egress).
-- On Pro, `/v1/classify-turn` optionally resolves ambiguous turns using either Akkord's managed zero-data-retention / no-training fast classifier (Fireworks ZDR / Paid Gemini API) or your own BYOK provider header (`X-Akkord-Byok-Key`, held strictly in request-scoped memory and never logged or persisted).
+- On Pro, `/v1/classify-turn` is strictly **BYOK** by default: when you configure your own API key (Gemini, OpenAI, Anthropic, OpenRouter, or compatible), the key travels via `X-Akkord-Byok-Key`, is held strictly in request-scoped memory, and is never logged or persisted. If no BYOK key is configured, Akkord stays 100% local deterministic with zero cloud LLM calls.
 - **Strict minimal payload:** Only the final assistant turn snippet (double-redacted on client and server, capped at 3,200 characters, 16 KB total body limit) is sent — **never** source files, git diffs, terminal buffers, or credentials. Usage metering records counts/latency/tokens only and never stores prompt or transcript text.
-- You can supply your own BYOK endpoint or disable cloud semantic classification in Settings at any time to stay 100% local deterministic.
+- **Enterprise:** Custom contractual Zero-Data-Retention (ZDR) inference routing (AWS Bedrock, Fireworks ZDR, Google Vertex, or private VPC) is available on Enterprise plans.
+
+### 6. Zero-Code-Egress Version Checks, Opt-In Telemetry & In-App Feedback
+- **Zero code, prompt, repo, or secret egress:** None of Akkord's update check, telemetry, or feedback endpoints ever read or transmit repository names, file paths, source code, git diffs, prompts, or credentials.
+- **24-hour zero-PII update check (`GET https://api.akkord.run/v1/version`):** Non-blocking check cached locally for 24 hours in `~/.akkord/update-check.json` (mode `0600`). Sends only coarse `surface`, `os`, `arch`, and current version metadata (zero install ID, zero IP logging, zero PII). Disabled automatically in CI (`CI=true`) and can be disabled anytime via `AKKORD_NO_UPDATE_CHECK=1`.
+- **Default-OFF opt-in anonymous telemetry (`POST https://api.akkord.run/v1/telemetry`):** Strictly disabled by default (`anonymousTelemetryOptIn: false`). When explicitly enabled via `akkord telemetry on` or Studio Settings, sends only allowlisted lifecycle events (app start, harness spawn slug, sanitized error class name, onboarding/pair milestones) through our first-party allowlist proxy with a random local `inst_<uuid>` and person profiles disabled. Unknown properties are stripped server-side, and `AKKORD_TELEMETRY=0` hard-disables emission even if opted in.
+- **User-initiated feedback (`POST https://api.akkord.run/v1/feedback`):** Triggered solely when you submit the in-app **Send Feedback** modal. Payloads are strictly schema-validated, scrubbed with server-side secret redaction before storage, rate-limited per IP, and carry only your message, optional reply email, app version, OS, surface, and current route (never code, repositories, or diffs).
 
 ---
 
