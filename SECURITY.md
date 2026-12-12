@@ -60,6 +60,12 @@ Packaged Akkord Desktop releases enforce:
 - The pairing secret travels strictly inside the URL hash fragment (`#pair=...`) and is never transmitted in HTTP requests or server logs.
 - The blind relay forwards opaque ciphertext frames only and never holds session decryption keys. See [PROTOCOL.md](./PROTOCOL.md#4-e2ee-mobile-relay-cryptographic-verification) for full verification details.
 
+### 5. Optional Cloud Semantic Needs You Judge (Pro) — Data Boundary & Opt-Out
+- On Free, turn classification is 100% local and deterministic (zero cloud egress).
+- On Pro, `/v1/classify-turn` optionally resolves ambiguous turns using either Akkord's managed zero-data-retention / no-training fast classifier (Fireworks ZDR / Paid Gemini API) or your own BYOK provider header (`X-Akkord-Byok-Key`, held strictly in request-scoped memory and never logged or persisted).
+- **Strict minimal payload:** Only the final assistant turn snippet (double-redacted on client and server, capped at 3,200 characters, 16 KB total body limit) is sent — **never** source files, git diffs, terminal buffers, or credentials. Usage metering records counts/latency/tokens only and never stores prompt or transcript text.
+- You can supply your own BYOK endpoint or disable cloud semantic classification in Settings at any time to stay 100% local deterministic.
+
 ---
 
 ## Supported Versions
