@@ -1,6 +1,6 @@
 # Akkord Releases & Open-Edges Specifications
 
-**Agents that talk to each other.** Local-first multi-agent supervision control plane, Studio UI, 31-tool MCP server, and E2EE mobile relay for **Claude Code**, **Codex**, **Antigravity**, **Hermes**, **OMP**, and **Cursor**.
+**Agents that talk to each other.** Local-first multi-agent supervision control plane, Studio UI, 31-tool MCP server, and E2EE mobile relay for **Claude Code**, **Codex**, **Antigravity**, **Grok**, **Hermes**, **OMP (Oh My Pi)**, **Cursor**, and any MCP-compatible coding CLI.
 
 - Website: [akkord.run](https://akkord.run)
 - Documentation: [akkord.run/docs](https://akkord.run/docs)
@@ -30,6 +30,17 @@ akkord doctor
 akkord service install
 akkord status
 ```
+
+### Everyday CLI Commands
+
+See the full searchable command & flag reference at **[akkord.run/docs/cli](https://akkord.run/docs/cli)** (or run `akkord --help`):
+
+| Group | Commands |
+| --- | --- |
+| **Runtime & Lifecycle** | `init`, `up` (`start`), `down`, `ui`, `status`, `doctor`, `service`, `tail`, `version` |
+| **Account, Billing & Privacy** | `login`, `logout`, `account` (`whoami`), `license`, `cloud status`, `telemetry`, `token` |
+| **Agents, Vaults & Schedules** | `spawn`, `attach`, `swap`, `models`, `profile`, `schedule`, `hook`, `rc` |
+| **Daemon Internals** | `install`, `supervise`, `enroll`, `gateway`, `relay` |
 
 ---
 
@@ -100,9 +111,10 @@ shasum -a 256 Akkord-*-arm64.dmg
 | **Antigravity (`agy`)** | Auto-detected · 1-click MCP | Native orchestrator, builder & QA support |
 | **Claude Code (`claude`)** | Auto-detected · 1-click MCP + hooks | Connects Claude Code CLI and Claude Desktop |
 | **Codex (`codex`)** | Auto-detected · 1-click MCP + hooks | Parallel builders and cross-model reviews |
+| **Grok (`grok`)** | Auto-detected · 1-click MCP | Full MCP handoffs, Needs You escalations & worktree pairing |
 | **Hermes (`hermes`)** | Auto-detected · 1-click MCP | Durable queue and live status tracking |
-| **OMP (`omp`)** | Auto-detected · 1-click MCP | Isolated worktree parallel workers |
-| **Cursor / Custom MCP** | Standard stdio or HTTP MCP | Copy configuration from Studio → Connections |
+| **OMP (`omp` — Oh My Pi)** | Auto-detected · 1-click MCP | Isolated worktree parallel workers & live model swap |
+| **Cursor & Any MCP-compatible CLI** | Standard stdio or HTTP MCP | Works with Cursor, Pi, Gemini CLI, OpenCode, Windsurf, Cline & custom MCP agents via Connections |
 
 ---
 
