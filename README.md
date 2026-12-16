@@ -1,6 +1,6 @@
 # Akkord Releases & Open-Edges Specifications
 
-**Agents that talk to each other.** Local-first multi-agent supervision control plane, Studio UI, 31-tool MCP server, and E2EE mobile relay for **Claude Code**, **Codex**, **Antigravity**, **Grok**, **Hermes**, **OMP (Oh My Pi)**, **Cursor**, and any MCP-compatible coding CLI.
+**Agents that talk to each other.** Local-first multi-agent supervision control plane, Local Web UI, 31-tool MCP server, and E2EE mobile relay for **Claude Code**, **Codex**, **Antigravity**, **Grok**, **Hermes**, **Pi**, **OMP (Oh My Pi)**, **Cursor**, and any MCP-compatible coding CLI.
 
 - Website: [akkord.run](https://akkord.run)
 - Documentation: [akkord.run/docs](https://akkord.run/docs)
@@ -12,7 +12,7 @@
 
 ---
 
-## Install Standalone CLI + Local Browser Studio UI (macOS, Linux & Windows)
+## Install Standalone CLI + Local Web UI (macOS, Linux & Windows)
 
 Works for both **Free** (unlimited local repos, pairs, schedules, profiles & vaults) and **Pro** tiers with **Node.js 22.5+** — no Desktop app required:
 
@@ -46,10 +46,11 @@ See the full searchable command & flag reference at **[akkord.run/docs/cli](http
 
 ## Install Akkord Desktop (macOS)
 
-### macOS (Apple Silicon)
+### macOS (Apple Silicon & Intel)
 
 1. Download the latest signed & Apple-notarized installer from [Releases](https://github.com/akkord-run/akkord-releases/releases/latest):
    - **Apple Silicon (M1–M4):** `Akkord-<version>-arm64.dmg`
+   - **Intel (x64):** `Akkord-<version>.dmg`
 2. Drag **Akkord.app** into `/Applications` and launch it.
 
 Or install via **Homebrew Cask**:
@@ -60,7 +61,7 @@ brew install --cask akkord-run/tap/akkord
 
 ### Windows & Linux
 
-Use the **Standalone CLI + Local Browser Studio UI** above (`npm install -g @akkord-run/akkord`) for full native macOS, Linux, and Windows support today. Native Windows (`.exe`) and Linux (`.AppImage` / `.deb`) Desktop wrappers are coming soon.
+Use the **Standalone CLI + Local Web UI** above (`npm install -g @akkord-run/akkord`) for full native macOS, Linux, and Windows support today. Native Windows (`.exe`) and Linux (`.AppImage` / `.deb`) Desktop wrappers are coming soon.
 
 ---
 
@@ -114,7 +115,8 @@ shasum -a 256 Akkord-*-arm64.dmg
 | **Grok (`grok`)** | Auto-detected · 1-click MCP | Full MCP handoffs, Needs You escalations & worktree pairing |
 | **Hermes (`hermes`)** | Auto-detected · 1-click MCP | Durable queue and live status tracking |
 | **OMP (`omp` — Oh My Pi)** | Auto-detected · 1-click MCP | Isolated worktree parallel workers & live model swap |
-| **Cursor & Any MCP-compatible CLI** | Standard stdio or HTTP MCP | Works with Cursor, Pi, Gemini CLI, OpenCode, Windsurf, Cline & custom MCP agents via Connections |
+| **Pi (`pi`)** | Standard stdio or HTTP MCP | Works with Pi coding agent over local MCP & isolated git worktrees |
+| **Cursor & Any MCP-compatible CLI** | Standard stdio or HTTP MCP | Works with Cursor, Gemini CLI, OpenCode, Windsurf, Cline & custom MCP agents via Connections |
 
 ---
 

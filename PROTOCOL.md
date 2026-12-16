@@ -11,7 +11,7 @@ This document specifies Akkord's public integration boundaries under our **Close
 
 ## 1. Akkord MCP 31-Tool Surface
 
-Akkord exposes a local Model Context Protocol (MCP) server over **stdio** and **loopback HTTP (`127.0.0.1`)**. Every mutating tool enforces workspace scoping, enrolled session identity, exact-pair compare-and-admit fencing (an orchestrator cannot instruct a worker outside its enrolled pair), and strict input validation (`additionalProperties: false`).
+Akkord exposes a local Model Context Protocol (MCP) server over **stdio** and **loopback HTTP (`127.0.0.1`)**. Every mutating tool enforces workspace scoping, enrolled session identity, exact-pair compare-and-admit fencing (an orchestrator cannot instruct a worker outside its enrolled pair), and strict input validation (`additionalProperties: false`). The **31-tool MCP surface** remains unchanged; optional schema fields (`actionHint`, `evidence.prMerged` / `evidence.mergedPr`) and the `blocked_terminal` delivery state extend existing tools backwards-compatibly.
 
 ### 1.1 Agent-to-Agent Messaging & Presence (5 Tools)
 
@@ -20,21 +20,21 @@ Akkord exposes a local Model Context Protocol (MCP) server over **stdio** and **
 | `akkord_agents_list` | List enrolled orchestrator and worker sessions, roles, runtimes, availability, provenance, and labels in a workspace or collaboration. |
 | `akkord_message_send` | Send a durable, idempotent instruction or reply between paired orchestrator and worker sessions with delivery tracking. |
 | `akkord_inbox_read` | Read unread or cursor-paginated messages addressed to the calling enrolled session. |
-| `akkord_delivery_get` | Inspect authoritative delivery state (`queued`, `delivered`, `accepted`, `failed`, `failed_terminal`) and receipts for a delivery ID. |
-| `akkord_status_report` | Report structured worker/orchestrator progress, verification checks, branch/commit metadata, and availability state. |
+| `akkord_delivery_get` | Inspect authoritative delivery state (`queued`, `blocked_terminal`, `delivered`, `accepted`, `failed`, `failed_terminal`) and receipts for a delivery ID. `blocked_terminal` is a first-class non-terminal parked state used when an interactive terminal awaits a permission, confirmation, or auth dialog; queued deliveries drain automatically in FIFO order once cleared. |
+| `akkord_status_report` | Report structured worker/orchestrator progress, verification checks, branch/commit metadata, availability state, and optional `evidence` (`prMerged` / `mergedPr` / `mergedFiles`) to trigger an immediate idempotent same-repo PR merge broadcast and targeted file-overlap nudges. |
 
 ### 1.2 Handoffs, Reviews, Grounded Context & Artifacts (8 Tools)
 
 | Tool | Purpose |
 | --- | --- |
-| `akkord_handoff_create` | Record a structured work handoff linking branch, commit SHA, summary, verification evidence, and target reviewer/worker. |
+| `akkord_handoff_create` | Record a structured work handoff linking branch, commit SHA, summary, verification evidence (including optional `evidence.prMerged` / `evidence.mergedPr` / `evidence.mergedFiles` for immediate same-repo PR merge broadcasts and targeted file-overlap nudges), and target reviewer/worker. |
 | `akkord_review_submit` | Submit a structured cross-model review verdict (`approved`, `changes_requested`, `blocked`) with file-level findings. |
 | `akkord_artifact_read` | Read a registered local artifact (diff, QA report, screenshot metadata, build log) scoped to the collaboration. |
 | `akkord_artifact_register` | Register a verifiable workspace artifact (checksum, path, MIME/kind, summary) into the local provenance graph. |
 | `akkord_context_get` | Retrieve bounded collaboration context (goal, enrolled participants, recent handoffs, reviews, and status). |
 | `akkord_context_resolve` | Resolve specific provenance pointers (commit SHAs, findings, escalations, artifacts) on demand without flooding prompt context. |
 | `akkord_annotate` | Attach structured operator/agent annotations to a collaboration, delivery, or artifact (`visibility='private'` notes are strictly excluded from agent reads). |
-| `akkord_widget_write` | Publish a declarative, sandboxed Studio status widget payload scoped to a collaboration. |
+| `akkord_widget_write` | Publish a declarative, sandboxed workspace status widget payload scoped to a collaboration. |
 
 ### 1.3 Durable Control, Watches, Escalations, Vaults & Portable Identity (12 Tools)
 
@@ -46,10 +46,10 @@ Akkord exposes a local Model Context Protocol (MCP) server over **stdio** and **
 | `akkord_orchestrator_move` | Atomically rebind a live orchestrator's durable identity, assignment, and hydration context onto a new session with rotation audit trail. |
 | `akkord_watch_register` | Register an external watch (e.g., GitHub PR check, CI run, or file/process condition) to wake the orchestrator on state change. |
 | `akkord_watch_status` | Query live status, last check timestamp, and conclusion of registered external watches. |
-| `akkord_escalate_create` | Raise a structured decision or approval escalation to Akkord Studio ("Needs You") and paired Pro E2EE mobile devices. |
+| `akkord_escalate_create` | Raise a structured decision or approval escalation to Akkord ("Needs You") and paired Pro E2EE mobile devices, with optional `actionHint` (<=240 chars) for an explicit 1-line remediation instruction rendered on cards and Mobile Web Push alerts. |
 | `akkord_fleet_inspect` | Inspect aggregate fleet health, active pairs, queued deliveries, open escalations, watches, and worktree leases. |
 | `akkord_labels_set` | Apply or update structured lifecycle/triage labels on collaborations or sessions. |
-| `akkord_ui_customize` | Apply safe, allowlisted Studio workspace layout/view preferences scoped to the active project. |
+| `akkord_ui_customize` | Apply safe, allowlisted workspace layout/view preferences scoped to the active project. |
 | `akkord_vault_discover` | Discover available local secret vault providers (`keychain://`, `op://`, `infisical://`, `doppler://`, `aws-sm://`, `gcp-sm://`, `vault://`, `dotenv://`, `env://`) and non-sensitive binding metadata (never returns secret values). |
 | `akkord_vault_bootstrap` | Orchestrator-only tool (workers fail closed) to scaffold non-secret Agent Profile vault bindings; production bindings require explicit operator approval via Needs You. |
 
@@ -68,13 +68,13 @@ Akkord exposes a local Model Context Protocol (MCP) server over **stdio** and **
 
 ## 2. Local Control Plane OpenAPI 3.1.0 Specification (`/api/v1/*`)
 
-The full machine-readable OpenAPI 3.1.0 contract for Akkord's local loopback Studio Control Plane (`http://127.0.0.1:62684/api/v1/*`) — including REST endpoints, Bearer/Session auth schemes, error envelopes, and Server-Sent Events (SSE) payloads — is published alongside this specification in [`openapi-v1.json`](./openapi-v1.json).
+The full machine-readable OpenAPI 3.1.0 contract for Akkord's local loopback Control Plane (`http://127.0.0.1:62684/api/v1/*`) — including REST endpoints, Bearer/Session auth schemes, error envelopes, and Server-Sent Events (SSE) payloads — is published alongside this specification in [`openapi-v1.json`](./openapi-v1.json).
 
 ---
 
 ## 3. `akkord hook` Universal Harness Ingestion
 
-Any coding harness that supports shell hooks (Claude Code `Notification` / `PermissionRequest` / `Stop`, Codex `notify`, or custom scripts) can forward live turn-end and permission events into Akkord Studio and paired Pro Mobile E2EE via `akkord hook`.
+Any coding harness that supports shell hooks (Claude Code `Notification` / `PermissionRequest` / `Stop`, Codex `notify`, or custom scripts) can forward live turn-end and permission events into Akkord and paired Pro Mobile E2EE via `akkord hook`.
 
 ### 3.1 CLI Invocation
 
@@ -98,7 +98,7 @@ akkord hook \
 | `harness`, `runtime`, `--harness` | Auto-inferred from payload shape (`hook_event_name` → `claude`, `thread-id` → `codex`) or explicit slug. |
 | `cwd`, `--cwd` | Working directory used to match the active repo/worktree and enrolled session. |
 | `session_id`, `thread-id`, `--session` | Native harness session ID for correlation and deduplication. |
-| `prompt`, `question`, `message`, `last-assistant-message`, `tool_name` + `tool_input` | Verbatim prompt/question surfaced in Studio **Needs You** and paired Pro E2EE mobile cards. |
+| `prompt`, `question`, `message`, `last-assistant-message`, `tool_name` + `tool_input` | Verbatim prompt/question surfaced in **Needs You** and paired Pro E2EE mobile cards. |
 | `options`, `recommendedOption` | Optional structured choices rendered as 1-tap reply buttons. |
 
 ### 3.2 Example: Claude Code Hook Configuration
