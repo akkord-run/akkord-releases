@@ -6,6 +6,7 @@ This document specifies Akkord's public integration boundaries under our **Close
 2. [Local Control Plane OpenAPI 3.1.0 Specification (`/api/v1/*`)](#2-local-control-plane-openapi-310-specification-apiv1)
 3. [`akkord hook` Universal Harness Ingestion](#3-akkord-hook-universal-harness-ingestion)
 4. [E2EE Mobile Relay Cryptographic Verification](#4-e2ee-mobile-relay-cryptographic-verification)
+5. [A2A Semantic Alignment & Durable Runtime Boundary](#5-a2a-semantic-alignment--durable-runtime-boundary)
 
 ---
 
@@ -166,4 +167,22 @@ Security engineers auditing an active Akkord Mobile session can verify:
 1. **Network Inspection (DevTools / Proxy):** Inspect WebSocket frames to `/ws/mobile-relay` — verify every application message contains only envelope metadata (`v`, `mailboxId`, `dir`, `seq`, `iv`, `ct`) and opaque base64 ciphertext with zero plaintext prompts, diffs, or repo names.
 2. **Safety Code Verification:** Confirm the `XXX-XXX` code displayed on the phone matches the code displayed in Studio → Connections → Mobile E2EE before approving the pairing.
 3. **Admin Plane Isolation:** When exposing a self-hosted `AKKORD_PUBLIC_ORIGIN`, send `GET https://<public-origin>/api/v1/health` or `/work` and verify HTTP `403` is returned (only `/mobile`, PWA static assets, and `/ws/mobile-relay` are permitted on the public host).
-4. **Revocation:** Click **Revoke Device** in Studio → Connections to invalidate the mailbox immediately and rotate keys on next pairing.
+4. **Revocation:** Click **Revoke Device** in Akkord → Connections to invalidate the mailbox immediately and rotate keys on next pairing.
+
+---
+
+## 5. A2A Semantic Alignment & Durable Runtime Boundary
+
+Akkord combines **MCP 2.0** (revision `2026-07-28`, 31 local control-plane tools on `127.0.0.1:8766`) with **Google / Linux Foundation Agent2Agent (A2A)** semantics for stateful multi-agent delegation, while adding the local durable runtime and developer-infrastructure layer that messaging protocols intentionally leave out of scope. See the full guide at **[akkord.run/docs/a2a-and-mcp](https://akkord.run/docs/a2a-and-mcp)**.
+
+| A2A Primitive | Akkord Mapping | Notes |
+| --- | --- | --- |
+| **AgentCard & Opaque Peers** | Enrolled Roster & Profiles (`akkord_agents_list`, `akkord_fleet_inspect`) | Declares role, harness, model, and workspace scope without dumping raw transcripts across peers. |
+| **Task + `contextId`** | Work Collaborations & Handoffs (`collaborationId`, `akkord_handoff_create`, `akkord_worker_spawn`) | Persistent multi-turn work anchored under a durable local context rather than throwaway subagents. |
+| **Canonical `TaskState`** | Status, **Needs You** & **Secret Lease** (`akkord_status_report`, `akkord_escalate_create`, `akkord_control`) | `SUBMITTED` (Queued), `WORKING` (Running), `INPUT_REQUIRED` (**Needs You**), `AUTH_REQUIRED` (**Secret Lease**), `COMPLETED` (Done), `CANCELED` (Paused/Archived), `FAILED` (Failed / bounded retry). |
+| **Peer Messaging** (`SendMessage`, `GetTask`, `CancelTask`) | `akkord_message_send`, `akkord_inbox_read`, `akkord_delivery_get`, `akkord_context_get` | Structured peer messaging with idempotency keys, payload digests, and durable delivery receipts. |
+| **Typed `Artifact` & `Part`s** | `akkord_artifact_register`, `akkord_artifact_read`, `akkord_review_submit` | Immutable, content-hashed specs, diffs, test reports, and cross-model review verdicts. |
+| **Streaming & Push** | Local SSE (`/api/v1/events`) + E2EE Mobile Web Push | Real-time state streaming locally and zero-knowledge encrypted mobile alerts when `INPUT_REQUIRED` / `AUTH_REQUIRED` triggers. |
+| **Adaptive A2A Pipeline** | `Work Detail → Pipeline` | Deterministic projection from typed artifacts, parallel worker/reviewer peers, CI watches, and `TaskState` transitions (zero YAML templates, zero placeholder stages on hotfixes). |
+
+**What lives above A2A (Akkord Core):** crash-surviving local execution across sleeps/restarts on local SQLite, fenced idempotency & optimistic concurrency, bounded closed-loop circuit breakers, isolated git worktrees & pre-merge overlap detection, mid-branch harness hot-swapping (`akkord swap`), durable local schedules, CI/PR watches, and 9 zero-plaintext secret vaults.

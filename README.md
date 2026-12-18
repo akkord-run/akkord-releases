@@ -4,6 +4,7 @@
 
 - Website: [akkord.run](https://akkord.run)
 - Documentation: [akkord.run/docs](https://akkord.run/docs)
+- A2A & MCP 2.0 Architecture: [akkord.run/docs/a2a-and-mcp](https://akkord.run/docs/a2a-and-mcp)
 - Downloads: [akkord.run/downloads](https://akkord.run/downloads)
 - Pricing: [akkord.run/pricing](https://akkord.run/pricing)
 - Open-Edges Protocol Spec (31 MCP Tools, Hooks & E2EE): [PROTOCOL.md](./PROTOCOL.md)
